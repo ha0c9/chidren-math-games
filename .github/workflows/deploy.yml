@@ -22,37 +22,52 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.meta.outputs.sha }}
+      subject: ${{ steps.meta.outputs.subject }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.branch || '' }}
+
+      - name: Record commit info
+        id: meta
+        run: |
+          echo "sha=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+          echo "subject=$(git log -1 --pretty=%s)" >> "$GITHUB_OUTPUT"
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
   deploy:
+    needs: build
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.branch || '' }}
-
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload site
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
-
       - name: Deploy
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
       - name: Deployment summary
         env:
           DEPLOY_BRANCH: ${{ inputs.branch || github.ref_name }}
+          COMMIT_SHA: ${{ needs.build.outputs.sha }}
+          COMMIT_SUBJECT: ${{ needs.build.outputs.subject }}
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
           {
             echo "### GitHub Pages Deployment"
             echo "- **Branch**: \`$DEPLOY_BRANCH\`"
-            echo "- **Commit**: \`$(git rev-parse --short HEAD)\` — $(git log -1 --pretty=%s)"
+            echo "- **Commit**: \`$COMMIT_SHA\` — $COMMIT_SUBJECT"
             echo "- **URL**: $PAGE_URL"
           } >> "$GITHUB_STEP_SUMMARY"
