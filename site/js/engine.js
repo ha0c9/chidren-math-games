@@ -24,10 +24,13 @@ const RESULT_TEXT = {
 };
 
 export function startGame(game, settings, { onBack, onHome }) {
+  const resolve = (v) => (typeof v === 'function' ? v(settings) : v);
   const isComplete = game.isComplete || defaultIsComplete;
   const check = game.check || defaultCheck;
   const answerText = game.answerText || defaultAnswerText;
-  const maxLen = game.maxLen || 3;
+  const maxLen = resolve(game.maxLen) || 3;
+  const cardCfg = resolve(game.card);
+  const pace = resolve(game.pace);
 
   let questions = [];
   let inputs = [];
@@ -118,7 +121,7 @@ export function startGame(game, settings, { onBack, onHome }) {
     const W = cardsEl.clientWidth;
     const H = cardsEl.clientHeight;
     if (!W || !H || !questions.length) return;
-    const { minW, h: minH, maxCols = 4, emW, fsRatio, maxFs = 44, grow = 2 } = game.card;
+    const { minW, h: minH, maxCols = 4, emW, fsRatio, maxFs = 44, grow = 2 } = cardCfg;
     const n = questions.length;
     const rows = Math.max(1, Math.floor((H + GAP) / (minH + GAP)));
     const colLimit = Math.max(1, Math.min(maxCols, n, Math.floor((W + GAP) / (minW + GAP))));
@@ -358,7 +361,7 @@ export function startGame(game, settings, { onBack, onHome }) {
     stopTimer();
     results = questions.map((q, i) => check(q, inputs[i]));
     const correct = results.filter(Boolean).length;
-    const stars = calcStars(correct, questions.length, elapsed, game.pace);
+    const stars = calcStars(correct, questions.length, elapsed, pace);
     setBest(game.id, stars);
     el.classList.add('submitted');
     page = 0;

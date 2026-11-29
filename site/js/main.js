@@ -5,9 +5,8 @@ import { h, starsRow } from './util.js';
 import multiplication from './games/multiplication.js';
 import lines from './games/lines.js';
 import arithmetic from './games/arithmetic.js';
-import mixed from './games/mixed.js';
 
-const GAMES = [multiplication, lines, arithmetic, mixed];
+const GAMES = [multiplication, lines, arithmetic];
 const BY_ID = Object.fromEntries(GAMES.map((g) => [g.id, g]));
 const app = document.getElementById('app');
 let teardown = null;
