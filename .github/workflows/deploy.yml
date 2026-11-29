@@ -1,9 +1,16 @@
 name: Deploy to GitHub Pages
+run-name: Deploy ${{ inputs.branch || github.ref_name }} to GitHub Pages
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      branch:
+        description: '可选：指定要发布的分支名（留空则发布上方「Use workflow from」选中的分支）'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: read
@@ -23,6 +30,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.branch || '' }}
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
@@ -35,3 +44,15 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Deployment summary
+        env:
+          DEPLOY_BRANCH: ${{ inputs.branch || github.ref_name }}
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          {
+            echo "### GitHub Pages Deployment"
+            echo "- **Branch**: \`$DEPLOY_BRANCH\`"
+            echo "- **Commit**: \`$(git rev-parse --short HEAD)\` — $(git log -1 --pretty=%s)"
+            echo "- **URL**: $PAGE_URL"
+          } >> "$GITHUB_STEP_SUMMARY"
