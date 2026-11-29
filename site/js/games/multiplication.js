@@ -21,7 +21,7 @@ export default {
   emoji: '🧮',
   title: '乘法口诀',
   desc: '选一个数字，背熟它的口诀',
-  intro: '选一个数字，比如选 3，就练习 3×1 到 3×9。用数字圆盘填答案，全部填好后点「提交」。',
+  intro: '选一个数字，比如选 3，就打乱顺序练习 3×1 到 3×9。用数字圆盘填答案，全部填好后点「提交」。',
   colors: ['#FF8A5B', '#FF5E8A'],
   options: [
     {
@@ -30,23 +30,15 @@ export default {
       big: true,
       choices: [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => ({ value: n, label: String(n), hint: `${n}×1～${n}×9` })),
     },
-    {
-      key: 'order',
-      label: '题目顺序',
-      choices: [
-        { value: 'seq', label: '按顺序' },
-        { value: 'shuffle', label: '打乱顺序' },
-      ],
-    },
   ],
-  defaults: { n: 2, order: 'seq' },
+  defaults: { n: 2 },
   playTitle: (s) => `${s.n} 的乘法口诀`,
   card: { minW: 150, h: 64, emW: 6, fsRatio: 0.42, maxFs: 46 },
   pace: { fast: 6, slow: 12 },
   maxLen: 2,
-  generate({ n, order }) {
+  generate({ n }) {
     const qs = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((b) => ({ a: n, b, answer: n * b }));
-    return order === 'shuffle' ? shuffle(qs) : qs;
+    return shuffle(qs);
   },
   cardHTML(q) {
     return `<div class="eq"><span>${q.a}</span><span class="op">×</span><span>${q.b}</span><span class="op">=</span><span class="ans" data-ans></span></div>`;
