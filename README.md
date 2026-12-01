@@ -6,7 +6,7 @@ A kids' math game website (UI in Simplified Chinese) built with plain HTML/CSS/J
 
 | 游戏 | 内容 |
 | --- | --- |
-| 🧮 乘法口诀 | 选 1–9 中的一个数字 n，练习 n×1 到 n×9；用数字圆盘填答案，提交后显示对错和口诀（如「三七二十一」）。 |
+| 🧮 乘法计算 | 可选「乘法口诀」（九九乘法表全随机出题，提交后显示口诀如「三七二十一」）、「乘法口算单」（随机乘法等号左右任意位置填空，如 `5 × □ = 20`、`□ × 4 = 20`、`5 × 4 = □`）或「混合运算」（100 以内加减乘混合，如 `3×5 + 4×6`、`8×7 − 3×5`、`3×5 + 18`，先乘后加减，提交后展示分步解析）；可选 10 / 20 / 30 道题。 |
 | 📏 线段比较 | 两条带刻度的线段，中括号 [ ] 标出多出的部分；选「长 / 短」并填上相差多少。可选 10 / 20 以内、是否显示格子。 |
 | ➕ 加减计算 | 100 以内加减法，可选加法 / 减法 / 混合、10 / 20 / 100 以内、是否进退位、10 / 20 / 30 道题；🔄 换一套题。 |
 
@@ -47,8 +47,17 @@ python3 -m http.server 8000 -d site
 
 ## Deploy to GitHub Pages
 
-The workflow in `.github/workflows/deploy.yml` publishes the `site/` folder on every push to `main`. You can also run it manually from the Actions tab.
+The workflow in `.github/workflows/deploy.yml` publishes the `site/` folder on every push to `main`, and also supports manually deploying any chosen branch from the Actions tab.
 
-**One-time setup:** in the repository, go to **Settings → Pages → Build and deployment → Source** and choose **"GitHub Actions"**. Without this setting the deploy job fails.
+**One-time setup:**
 
-The site will then be available at `https://<user>.github.io/chidren-math-games/`. On iPhone or iPad, use Safari's 「添加到主屏幕」 to launch it full-screen like an app.
+1. In the repository, go to **Settings → Pages → Build and deployment → Source** and choose **"GitHub Actions"**.
+2. To deploy non-`main` branches directly via the clickable **"Use workflow from"** branch dropdown, go to **Settings → Environments → `github-pages` → Deployment branches and tags** and choose **"No restriction"** (or add a custom branch pattern such as `*` or `cursor/*`).
+
+**Manual deploy of a specific branch:**
+
+1. Open **Actions → Deploy to GitHub Pages → Run workflow**.
+2. Either select the branch in the **"Use workflow from"** dropdown (leaving `branch` blank), or keep `main` selected and type the target branch name in the `branch` input.
+3. Click **Run workflow**.
+
+The site will be available at `https://<user>.github.io/chidren-math-games/`. On iPhone or iPad, use Safari's 「添加到主屏幕」 to launch it full-screen like an app.

@@ -328,15 +328,22 @@ button:disabled { cursor: default; }
 .opt-group h3 { margin: 0 0 10px; font-size: 18px; font-weight: 900; }
 .chips { display: flex; flex-wrap: wrap; gap: 10px; }
 .chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   min-height: 50px;
-  padding: 8px 18px;
+  padding: 8px 16px;
   border-radius: 18px;
   background: #fff;
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 800;
   box-shadow: 0 4px 0 rgba(60, 40, 120, 0.12);
   border: 3px solid transparent;
   transition: transform 0.12s;
+}
+@media (max-width: 420px) {
+  .chip { padding: 7px 12px; font-size: 16px; }
 }
 .chip:active { transform: scale(0.95); }
 .chip[aria-pressed="true"] {
@@ -625,6 +632,9 @@ button:disabled { cursor: default; }
 
 .eq { display: flex; align-items: center; justify-content: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .eq .op { margin: 0 0.22em; color: var(--c2); }
+.eq .term { display: inline-flex; align-items: center; }
+.eq .mul-op { margin: 0 0.08em; color: var(--c1); }
+.eq .term + .op, .eq .op:has(+ .term) { margin: 0 0.26em; }
 
 .ans {
   display: inline-flex;

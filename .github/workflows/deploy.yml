@@ -1,9 +1,16 @@
 name: Deploy to GitHub Pages
+run-name: Deploy ${{ inputs.branch || github.ref_name }} to GitHub Pages
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      branch:
+        description: '可选：指定要发布的分支名（留空则发布上方「Use workflow from」选中的分支）'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: read
@@ -15,23 +22,84 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      sha: ${{ steps.meta.outputs.sha }}
+      subject: ${{ steps.meta.outputs.subject }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.branch || '' }}
+
+      - name: Record commit info
+        id: meta
+        run: |
+          echo "sha=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+          echo "subject=$(git log -1 --pretty=%s)" >> "$GITHUB_OUTPUT"
 
       - name: Configure Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: Upload site
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: site
 
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry_1.outputs.page_url || steps.deployment_retry_2.outputs.page_url || steps.deployment_retry_3.outputs.page_url }}
+    steps:
+      # Retry deploy-pages with backoff if GitHub's ArtifactService listing lags
+      # right after upload (see actions/deploy-pages#451).
       - name: Deploy
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+
+      - name: Wait before retry 1
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 5
+
+      - name: Deploy (retry 1)
+        id: deployment_retry_1
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+
+      - name: Wait before retry 2
+        if: steps.deployment_retry_1.outcome == 'failure'
+        run: sleep 15
+
+      - name: Deploy (retry 2)
+        id: deployment_retry_2
+        if: steps.deployment_retry_1.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+
+      - name: Wait before retry 3
+        if: steps.deployment_retry_2.outcome == 'failure'
+        run: sleep 35
+
+      - name: Deploy (retry 3)
+        id: deployment_retry_3
+        if: steps.deployment_retry_2.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+
+      - name: Deployment summary
+        env:
+          DEPLOY_BRANCH: ${{ inputs.branch || github.ref_name }}
+          COMMIT_SHA: ${{ needs.build.outputs.sha }}
+          COMMIT_SUBJECT: ${{ needs.build.outputs.subject }}
+          PAGE_URL: ${{ steps.deployment.outputs.page_url || steps.deployment_retry_1.outputs.page_url || steps.deployment_retry_2.outputs.page_url || steps.deployment_retry_3.outputs.page_url }}
+        run: |
+          {
+            echo "### GitHub Pages Deployment"
+            echo "- **Branch**: \`$DEPLOY_BRANCH\`"
+            echo "- **Commit**: \`$COMMIT_SHA\` — $COMMIT_SUBJECT"
+            echo "- **URL**: $PAGE_URL"
+          } >> "$GITHUB_STEP_SUMMARY"
