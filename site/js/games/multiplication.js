@@ -24,7 +24,7 @@ export function koujue(a, b) {
 const ALL_TABLE = [];
 for (let a = 1; a <= 9; a++) {
   for (let b = 1; b <= 9; b++) {
-    ALL_TABLE.push({ kind: 'mul', a, b, answer: a * b });
+    ALL_TABLE.push({ kind: 'mul', a, b, p: a * b, blank: 'p', answer: a * b });
   }
 }
 
@@ -33,6 +33,16 @@ function balanced(choices, count) {
   const arr = [];
   for (let i = 0; i < count; i++) arr.push(choices[(start + i) % choices.length]);
   return shuffle(arr);
+}
+
+function generateSheet(count) {
+  const base = shuffle(ALL_TABLE).slice(0, count);
+  const blanks = balanced(['a', 'b', 'p'], count);
+  return base.map((item, i) => {
+    const blank = blanks[i];
+    const answer = blank === 'a' ? item.a : blank === 'b' ? item.b : item.p;
+    return { kind: 'mul', a: item.a, b: item.b, p: item.p, blank, answer };
+  });
 }
 
 function makeDouble(op) {
@@ -124,20 +134,27 @@ function mulTerm(a, b) {
   return `<span class="term"><span>${a}</span><span class="op mul-op">×</span><span>${b}</span></span>`;
 }
 
+const MODE_TITLES = {
+  table: '乘法口诀',
+  sheet: '乘法口算单',
+  mixed: '混合运算',
+};
+
 export default {
   id: 'mul',
   emoji: '🧮',
   title: '乘法计算',
-  desc: '随机乘法口诀与 100 以内混合运算',
-  intro: '选「乘法口诀」全随机练习九九乘法表，或选「混合运算」练习 100 以内加减乘混合（如 3×5 + 4×6，先算乘法再算加减）。',
+  desc: '乘法口诀、口算单与混合运算',
+  intro: '选「乘法口诀」随机练九九乘法，选「乘法口算单」在等号左右任意位置填空（如 5×□=20），或选「混合运算」练习 100 以内加减乘混合。',
   colors: ['#FF8A5B', '#FF5E8A'],
   options: [
     {
       key: 'mode',
       label: '题目类型',
       choices: [
-        { value: 'table', label: '乘法口诀', hint: '九九乘法全随机' },
-        { value: 'mixed', label: '混合运算', hint: '100以内加减乘混合' },
+        { value: 'table', label: '乘法口诀', hint: '九九乘法随机' },
+        { value: 'sheet', label: '乘法口算单', hint: '如 5×□ = 20' },
+        { value: 'mixed', label: '混合运算', hint: '100以内加减乘' },
       ],
     },
     {
@@ -151,20 +168,29 @@ export default {
     },
   ],
   defaults: { mode: 'table', count: 10 },
-  playTitle: (s) => (s.mode === 'mixed' ? '乘法计算·混合运算' : '乘法计算·乘法口诀'),
-  card: (s) =>
-    s.mode === 'mixed'
-      ? { minW: 260, h: 68, maxCols: 2, emW: 10.6, fsRatio: 0.36, maxFs: 36 }
-      : { minW: 150, h: 64, emW: 6, fsRatio: 0.42, maxFs: 46 },
-  pace: (s) => (s.mode === 'mixed' ? { fast: 15, slow: 30 } : { fast: 6, slow: 12 }),
+  playTitle: (s) => MODE_TITLES[s.mode] || MODE_TITLES.table,
+  card: (s) => {
+    if (s.mode === 'mixed') return { minW: 260, h: 68, maxCols: 2, emW: 10.6, fsRatio: 0.36, maxFs: 36 };
+    if (s.mode === 'sheet') return { minW: 160, h: 64, emW: 6.6, fsRatio: 0.42, maxFs: 44 };
+    return { minW: 150, h: 64, emW: 6, fsRatio: 0.42, maxFs: 46 };
+  },
+  pace: (s) => {
+    if (s.mode === 'mixed') return { fast: 15, slow: 30 };
+    if (s.mode === 'sheet') return { fast: 8, slow: 16 };
+    return { fast: 6, slow: 12 };
+  },
   maxLen: (s) => (s.mode === 'mixed' ? 3 : 2),
   generate({ mode, count }) {
     if (mode === 'mixed') return generateMixed(count);
+    if (mode === 'sheet') return generateSheet(count);
     return shuffle(ALL_TABLE).slice(0, count);
   },
   cardHTML(q) {
     if (q.kind === 'mul') {
-      return `<div class="eq"><span>${q.a}</span><span class="op">×</span><span>${q.b}</span><span class="op">=</span><span class="ans" data-ans></span></div>`;
+      const aSlot = q.blank === 'a' ? '<span class="ans" data-ans></span>' : `<span>${q.a}</span>`;
+      const bSlot = q.blank === 'b' ? '<span class="ans" data-ans></span>' : `<span>${q.b}</span>`;
+      const pSlot = q.blank === 'p' ? '<span class="ans" data-ans></span>' : `<span>${q.p}</span>`;
+      return `<div class="eq">${aSlot}<span class="op">×</span>${bSlot}<span class="op">=</span>${pSlot}</div>`;
     }
     const sym = q.op === '+' ? '+' : '−';
     if (q.kind === 'double') {
