@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: LicenseRef-MITNC-1.0
+// Copyright (c) 2026 ha0c9
+
 import { sfx, unlockAudio, isSoundOn, setSound } from './sound.js';
 import { startGame } from './engine.js';
 import { getBest, loadSettings, saveSettings } from './storage.js';

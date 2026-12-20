@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: LicenseRef-MITNC-1.0
+// Copyright (c) 2026 ha0c9
+
 export function h(html) {
   const t = document.createElement('template');
   t.innerHTML = html.trim();
