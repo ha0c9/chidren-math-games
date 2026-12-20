@@ -61,3 +61,7 @@ The workflow in `.github/workflows/deploy.yml` publishes the `site/` folder on e
 3. Click **Run workflow**.
 
 The site will be available at `https://<user>.github.io/chidren-math-games/`. On iPhone or iPad, use Safari's 「添加到主屏幕」 to launch it full-screen like an app.
+
+## 许可证
+
+本仓库代码以 [MITNC-1.0](LICENSE) 许可，SPDX 标识为 `LicenseRef-MITNC-1.0`。

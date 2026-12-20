@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: LicenseRef-MITNC-1.0
+// Copyright (c) 2026 ha0c9
+
 import { randInt } from '../util.js';
 
 // Skew toward the upper part of the range so sets aren't dominated by tiny numbers.

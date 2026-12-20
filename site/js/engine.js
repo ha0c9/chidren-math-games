@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: LicenseRef-MITNC-1.0
+// Copyright (c) 2026 ha0c9
+
 import { sfx } from './sound.js';
 import { setBest } from './storage.js';
 import { h, formatTime, starsRow, confetti } from './util.js';
